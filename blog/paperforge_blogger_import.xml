@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:openSearch="http://a9.com/-/spec/opensearchrss/1.0/"
+      xmlns:blogger="http://schemas.google.com/blogger/2008"
+      xmlns:gd="http://schemas.google.com/g/2005">
+  <id>tag:blogger.com,1999:blog-3104599005283894449.archive</id>
+  <title type="html">AI and Full-Stack Projects</title>
+  <generator>Blogger</generator>
+  <entry>
+    <category scheme="http://schemas.google.com/g/2005#kind"
+              term="http://schemas.google.com/blogger/2008/kind#post"/>
+    <category scheme="http://www.blogger.com/atom/ns#" term="AI"/>
+    <category scheme="http://www.blogger.com/atom/ns#" term="Multi-Agent Systems"/>
+    <category scheme="http://www.blogger.com/atom/ns#" term="Python"/>
+    <category scheme="http://www.blogger.com/atom/ns#" term="Streamlit"/>
+    <category scheme="http://www.blogger.com/atom/ns#" term="LLM"/>
+    <category scheme="http://www.blogger.com/atom/ns#" term="Academic Writing"/>
+    <id>post-paperforge-2026-07-14</id>
+    <author><name>Ganapathy</name></author>
+    <title type="html">PaperForge: Multi-Agent Journal Paper Writing with an Orchestrator and Specialist Crew</title>
+    <published>2026-07-14T11:20:17.000Z</published>
+    <updated>2026-07-14T11:20:17.000Z</updated>
+    <content type="html"><![CDATA[<style>
+  .pf-box {
+    background: #f8fafc;
+    border-left: 4px solid #0e7490;
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .pf-shot {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    margin: 12px 0 6px 0;
+  }
+  .pf-caption {
+    font-size: 0.9em;
+    color: #64748b;
+    margin-bottom: 18px;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+</style>
+
+<p>Writing a journal paper is rarely a one-shot task. You clarify the topic, interview the domain, shape a research brief, lock contribution claims, draft section by section, then invite a harsh review before export.</p>
+
+<p>That workflow is exactly what <strong>PaperForge</strong> automates — a multi-agent system with a Streamlit GUI that turns a research idea into a structured manuscript using an <strong>orchestrator + specialist crew</strong> across multiple LLMs.</p>
+
+<p>
+  <img class="pf-shot"
+       src="https://raw.githubusercontent.com/Ganapathy-bot/paperforge-assets/main/PaperForgeimage.png"
+       alt="PaperForge Streamlit GUI — chat with orchestrator and specialist agents, pipeline sidebar, journal profile setup" />
+</p>
+<p class="pf-caption"><em>PaperForge GUI at a glance: chat with the forge, pipeline progress on the left, manuscript and workspace tabs up top.</em></p>
+
+<h2>What is PaperForge?</h2>
+
+<p>PaperForge sits on a lightweight “agent from scratch” runtime (inspired by OpenAI Swarm ideas). There is no heavy framework graph. An agent is simply:</p>
+
+<ul>
+  <li><strong>Instructions</strong> — the role and goal</li>
+  <li><strong>An LLM</strong> — provider + model (OpenAI, Groq, Gemini, OpenRouter, …)</li>
+  <li><strong>Tools</strong> — Python functions the model can call</li>
+</ul>
+
+<p>A shared <code>PaperWorkspace</code> is the living memory of the paper: topic, journal profile, interview Q&amp;A, research brief, contribution claims, outline, drafted sections, and editor notes.</p>
+
+<div class="pf-box">
+  <strong>Design choice:</strong> we use <em>orchestrator</em> and <em>specialist</em> naming (not master/slave). The conductor routes work; specialists do interviews, briefs, outlines, drafting, and critique.
+</div>
+
+<h2>The specialist crew</h2>
+
+<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse; width:100%;">
+  <thead>
+    <tr style="background:#0f172a; color:#f8fafc;">
+      <th align="left">Role</th>
+      <th align="left">Job</th>
+      <th align="left">Typical LLM fit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Orchestrator</strong></td>
+      <td>Conducts the pipeline, captures topic/prior writing, dispatches specialists</td>
+      <td>OpenRouter / OpenAI-class models</td>
+    </tr>
+    <tr>
+      <td><strong>Scout Interviewer</strong></td>
+      <td>Sharp clarifying Q&amp;A (gap, method, claims, limits)</td>
+      <td>Groq — speed</td>
+    </tr>
+    <tr>
+      <td><strong>Synthesis Scholar</strong></td>
+      <td>Research brief / abstract foundation</td>
+      <td>Broad synthesis models</td>
+    </tr>
+    <tr>
+      <td><strong>Blueprint Architect</strong></td>
+      <td>Contribution claims (C1…Cn) + section outline</td>
+      <td>Groq — structured brainstorming</td>
+    </tr>
+    <tr>
+      <td><strong>Section Scribe</strong></td>
+      <td>Full academic prose, section by section</td>
+      <td>Strong prose models</td>
+    </tr>
+    <tr>
+      <td><strong>Devil’s Advocate</strong></td>
+      <td>Adversarial editorial review + revision checklist</td>
+      <td>Critique-oriented models</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>If one API key is missing or rate-limited, roles can fall back to another live provider so the forge keeps moving.</p>
+
+<h2>The paper pipeline</h2>
+
+<pre style="background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow:auto;">
+topic (+ prior writing)
+   → Scout interview
+   → Research brief
+   → Contribution claims + outline
+   → Section-by-section draft
+   → Devil’s Advocate review
+   → Export markdown → paper_output/
+</pre>
+
+<p>Journal profiles include <code>imrad</code>, <code>ieee</code>, <code>nature</code>, <code>elsevier</code>, and <code>acl</code>, so structure can match the venue style you care about.</p>
+
+<h2>The GUI (Streamlit)</h2>
+
+<p>Running the forge no longer means living only in a terminal. The Streamlit app gives you:</p>
+
+<ul>
+  <li><strong>Chat</strong> — talk to the orchestrator and specialists; handoffs and tool results show inline</li>
+  <li><strong>Sidebar pipeline chips</strong> — Topic → Interview → Brief → Outline → Draft → Review</li>
+  <li><strong>Quick setup</strong> — set research topic, journal profile, audience, and prior writing</li>
+  <li><strong>Manuscript tab</strong> — assembled draft, editor notes, download as Markdown</li>
+  <li><strong>Workspace tab</strong> — Q&amp;A, outline, sections, revision log</li>
+  <li><strong>Provider status</strong> — which keys are live (OpenRouter, Groq, OpenAI, Gemini)</li>
+</ul>
+
+<p>Chat shortcuts still work: <code>status</code>, <code>team</code>, <code>export</code>.</p>
+
+<div class="pf-box">
+  In the screenshot above, the topic is set to <strong>Insect Proteins</strong>, the journal profile is <strong>IEEE</strong>, Topic and Interview steps are complete, and the active specialist is the <strong>Synthesis Scholar</strong> writing the research brief.
+</div>
+
+<h2>How the agent loop works</h2>
+
+<p>Under the hood, <code>Swarm.run()</code> loops:</p>
+
+<ol>
+  <li>Send conversation + system instructions to the active agent’s LLM</li>
+  <li>If the model calls tools, execute the Python functions</li>
+  <li>Feed results back into the conversation</li>
+  <li>If a handoff tool returns another agent, switch the active agent</li>
+  <li>Repeat until the turn finishes with a normal reply</li>
+</ol>
+
+<p>Specialist handoffs are just tools — for example <code>dispatch_section_scribe()</code> returns the scribe agent; <code>return_to_orchestrator()</code> hands control back to the conductor.</p>
+
+<h2>Tech stack</h2>
+
+<ul>
+  <li><strong>Python</strong> — core agents and workspace</li>
+  <li><strong>OpenAI-compatible SDK</strong> — OpenAI, Groq, Gemini, OpenRouter, optional Ollama</li>
+  <li><strong>Streamlit</strong> — browser GUI</li>
+  <li><strong>python-dotenv</strong> — API keys from <code>.env</code></li>
+  <li><strong>Markdown export</strong> — drafts and reviews under <code>paper_output/</code></li>
+</ul>
+
+<h2>Quick start</h2>
+
+<pre style="background:#f1f5f9; padding:14px; border-radius:8px; overflow:auto;">
+# from the project folder
+pip install -r requirements.txt
+
+# copy env template and add real keys
+# OPENAI_API_KEY / GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY
+
+# GUI
+streamlit run gui_app.py
+
+# or CLI
+python journal_paper_multi_agent.py
+</pre>
+
+<p>Open <code>http://localhost:8501</code>, enter a research topic in chat (or the sidebar Quick setup), and let the orchestrator dispatch the crew.</p>
+
+<h2>Why build agents this way?</h2>
+
+<p>Frameworks like LangGraph and AutoGen are powerful, but they can hide the loop that actually makes agents useful. PaperForge (and the underlying <code>agent.py</code>) keep that loop readable:</p>
+
+<ul>
+  <li>You can see every tool schema</li>
+  <li>You can debug handoffs as plain function returns</li>
+  <li>You can assign different models to different cognitive jobs</li>
+  <li>You can grow from a weather demo → multi-agent support bot → full paper forge</li>
+</ul>
+
+<h2>Conclusion</h2>
+
+<p><strong>PaperForge</strong> is a practical multi-agent writing studio: an orchestrator conducts the work, specialists handle interview, synthesis, blueprint, drafting, and critique, and a Streamlit GUI makes the pipeline visible end to end.</p>
+
+<p>If you are exploring multi-agent systems — or you just want a structured way to go from research topic to reviewed draft — fire up the forge, pick a journal profile, and start with one clear sentence: your research topic.</p>
+
+<p><em>Built with Python, multi-LLM providers, Streamlit, and a simple orchestrator + specialist agent loop.</em></p>
+]]></content>
+  </entry>
+</feed>

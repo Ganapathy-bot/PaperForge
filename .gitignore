@@ -130,6 +130,19 @@ ENV/
 env.bak/
 venv.bak/
 
+# Generated journal paper drafts
+paper_output/
+
+# Local clipboard / publish helpers
+blog/_clipboard_payload.html
+blog/_clipboard_payload.*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
 # Spyder project settings
 .spyderproject
 .spyproject

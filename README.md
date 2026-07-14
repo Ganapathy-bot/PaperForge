@@ -1,94 +1,162 @@
-# Agent from scratch
-agent-from-scratch is a Python-based repository for developers and researchers to understand the fundamentals of single and multi-agent systems without going through more dense and sophisticated Agent frameworks such as Langgraph and Autogen. In fact, agent-from-sctach is not even a framework, it is single script repository which you can simply download and meddle with it to understand how agents work.
+# PaperForge
 
-It is a fork of OpenAI's Swarm, which is already straightforward. However, agent-from-scratch is even simpler, making it easier to quickly start and understand single and multi-agent systems.
+**Multi-agent journal paper forge** — an orchestrator and specialist crew that turn a research idea into a structured manuscript, with a Streamlit GUI and multi-LLM support.
 
-# Walkthrough video
-[![Watch the video](https://img.youtube.com/vi/gA6T6i8qK-I/maxresdefault.jpg)](https://youtu.be/gA6T6i8qK-I)
+Built on a minimal agent runtime inspired by [OpenAI Swarm](https://github.com/openai/swarm) / [agent-from-scratch](https://github.com/hexo-ai/agent-from-scratch): readable Python, no heavy framework.
 
-# Whom is this for?
-It is for software developers and ML Engineers who would like to understand what are agents and how are they built. This is not a Agent framework. This is simply a python script
+![PaperForge GUI](assets/PaperForgeimage.png)
 
-# What can you do with this?
-There is a single script called `agent.py` in this. It is a very easy read. One can read it and understand what Agents are and how they are built. Once you understand you can either fork this repository or just copy paste the `agent.py` script and start building your own agents.
+*Streamlit UI: chat, pipeline progress, manuscript tabs, and quick setup.*
 
-# Getting started
-1. Clone or fork the repository: `git clone https://github.com/hexo-ai/agent-from-scratch.git`
-2. To set up the conda environment, run the following command: `conda env create -f environment.yml`. Alternatively, you can use a virtual environment.
-3. Create a `.env` file by copying the structure from `.env.template`.
-4. Add your environment variables to the `.env` file.
-5. Activate the conda environment using `conda activate agent-from-scratch` or your virtual environment.
-6. Install the requirements using `pip install -r requirements.txt`.
-7. To run the single agent example, execute `python single_agent_example.py`. This script implements a weather agent with capabilities to send emails.
-8. To run the multi-agent example, execute `python multi_agent_example.py`. This script implements sales and refund agents with capabilities to apply discounts and process refunds.
+---
 
-# Content
-## agent.py
-This is the singular script which constructs an Agent. An agent is nothing more nothing lesser than an LLM which can call tools/functions and go in loops to accomplish a goal. Here is an architecture of an Agent. 
+## Features
 
-<img src="assets/image-2.png" alt="alt text" width="50%"/>
+- **Orchestrator + specialists** (not master/slave)
+  - Scout Interviewer — clarifying Q&A  
+  - Synthesis Scholar — research brief  
+  - Blueprint Architect — contribution claims + outline  
+  - Section Scribe — section-by-section academic draft  
+  - Devil’s Advocate — adversarial editorial review  
+- **Pipeline:** topic → interview → brief → outline → draft → review → export  
+- **Journal profiles:** `imrad` · `ieee` · `nature` · `elsevier` · `acl`  
+- **Multi-LLM:** OpenAI, Groq, Gemini, OpenRouter (optional Ollama / DeepSeek)  
+- **GUI:** `streamlit run gui_app.py`  
+- **CLI:** `python journal_paper_multi_agent.py`  
+- **Exports** Markdown drafts to `paper_output/`
 
-A User can assign a goal to an agent. An Agent consists of an LLM and the LLM is capable to calling a bunch of tools. The LLM takes up the goal and uses whichever tool, whenever necessary in order to accomplish the goal. 
+---
 
-1. In `agent.py`, you will see a class called `Agent` which can take up a goal (variable named instructions), an LLM (variable named model) and a bunch of tools (variable named functions). 
-2. It has another class called `Swarm` which contains the logic on how the LLM can calls the tools and accomplish the given goal.
+## Quick start
 
-```python
-class Swarm:
-    def __init__():
-        # Implements logic of how llm and tool calling works together
-            
-    def get_chat_completion():
-        # Implements LLM completion
-        
-    def handle_tool_calls():
-        # Implements tool calling
-        
-    def handle_function_result():
-        # processes the tool outptu
-        
-    def run():
-        # runs the whole logic of goal -> llm -> tools -> output -> feedback from environment
+### 1. Clone
+
+```bash
+git clone https://github.com/Ganapathy-bot/PaperForge.git
+cd PaperForge
 ```
 
-We have included two examples in this repository: namely, `single_agent_example.py` and `multi_agent_example.py`.
+### 2. Environment
 
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+# source .venv/bin/activate
 
-## single_agent_example.py
-In `single_agent_example.py`, we have a simple implementation of a weather agent. Here are the features of the agent:
-1. Goal: To retrieve the weather information for the user
-2. llm: gpt-4o
-3. tools: get_weather and send_email
+pip install -r requirements.txt
+copy .env.template .env   # Windows
+# cp .env.template .env   # macOS/Linux
+```
 
-<img src="assets/image-4.png" alt="alt text" width="50%"/>
+Edit `.env` and add at least one live API key:
 
+```env
+OPENAI_API_KEY=...
+GROQ_API_KEY=...
+GEMINI_API_KEY=...
+OPENROUTER_API_KEY=...
+```
 
-## multi_agent_example.py
-In the `multi_agent_example.py`, we have a simple implementation of a customer bot multi-agent. There are three agents implemented in it, namely: triage_agent, sales_agent and refund agent
+Optional: force every agent onto one provider:
 
-<img src="assets/image-5.png" alt="alt text" width="50%"/>
+```env
+DEFAULT_LLM_PROVIDER=openrouter
+```
 
-### triage_agent
-1. Goal: Route the user request to the correct agent
-2. llm: gpt-4o
-3. tools: sales_agent, refund_agent
+### 3. Run the GUI (recommended)
 
-### sales_agent
-1. Goal: To sell a product
-2. llm: gpt-4o
-3. tools: triage_agent
+```bash
+streamlit run gui_app.py
+```
 
-### refund_agent
-1. Goal: To process a refund
-2. llm: gpt-4o
-3. tools: process_refund, apply_discount
+Open **http://localhost:8501**, set a research topic (chat or sidebar), and let the forge run.
 
-# Going deeper
-1. [Planning and Reasoning with LLMs](https://hexoai.notion.site/Planning-and-Reasoning-with-LLMs-09ed06fe3a3b45f494760d606c4f285b?pvs=74)
-2. [Cognitive Architectures for Language Agents](https://arxiv.org/pdf/2309.02427v3)
+### 4. Or run the CLI
 
-# Contributing
-Please feel free to fork this repository and create PRs. We are eager to get PRs on the following:
-1. Additional working examples of Agents
-2. Tracing and Logging of the Agents
-3. Feedback and learning from experiences
+```bash
+python journal_paper_multi_agent.py
+```
+
+Commands in chat / CLI: `status` · `team` · `export` · `quit`
+
+---
+
+## Project layout
+
+| Path | Role |
+|------|------|
+| `agent.py` | Core `Agent` + `Swarm` runtime (tool loop, handoffs, provider failover) |
+| `llm_providers.py` | OpenAI-compatible multi-provider clients |
+| `journal_paper_multi_agent.py` | PaperForge agents, workspace tools, CLI |
+| `gui_app.py` | Streamlit front-end |
+| `continue_paper.py` | Resume from an existing markdown draft |
+| `single_agent_example.py` | Minimal weather-agent demo |
+| `multi_agent_example.py` | Triage / sales / refunds handoff demo |
+| `.env.template` | API key template (never commit real `.env`) |
+| `paper_output/` | Generated manuscripts (gitignored) |
+
+---
+
+## How agents work
+
+An agent is:
+
+1. **Instructions** (goal / system prompt)  
+2. An **LLM** (provider + model)  
+3. **Tools** (Python functions)
+
+`Swarm.run()` loops: LLM → optional tool calls → results → LLM → … → final reply.  
+Handoffs are tools that return another `Agent` (e.g. `dispatch_section_scribe()`).
+
+```text
+User goal
+   ↓
+Orchestrator
+   ↓ dispatch
+Specialist (tools + shared PaperWorkspace)
+   ↓ return_to_orchestrator
+Next stage / export
+```
+
+---
+
+## Educational demos
+
+```bash
+python single_agent_example.py   # weather + email tools
+python multi_agent_example.py    # triage → sales / refunds
+```
+
+---
+
+## Requirements
+
+- Python 3.10+  
+- Dependencies in `requirements.txt` (`openai`, `python-dotenv`, `streamlit`, `pydantic`)
+
+---
+
+## Blog & assets
+
+- Project screenshot: [`assets/PaperForgeimage.png`](assets/PaperForgeimage.png)  
+- Optional blog drafts under `blog/`  
+- Hosted assets: [Ganapathy-bot/paperforge-assets](https://github.com/Ganapathy-bot/paperforge-assets)
+
+---
+
+## License & attribution
+
+Educational multi-agent codebase. Core agent pattern is adapted from the open Swarm / agent-from-scratch lineage. PaperForge multi-agent paper workflow, multi-LLM layer, and Streamlit GUI are project-specific extensions.
+
+---
+
+## Contributing
+
+PRs welcome for:
+
+- Additional agent examples  
+- Tracing / logging  
+- GUI polish  
+- Provider integrations  
